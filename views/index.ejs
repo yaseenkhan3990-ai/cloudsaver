@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudSaver - Startup Cloud Cost Advisor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <nav class="topbar">
+      <a href="/" class="brand">
+        <span class="brand-mark">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 32.5c-5.4 0-8.4-5.9-5.1-10.2 1.5-2 3.9-3 6.3-2.7C14 12.7 20 8 27 9.2c5.9 1 10.2 6.1 10.3 12 4.1.8 6.8 4.7 5.9 8.8-.7 3.6-3.8 6.1-7.5 6.1H13.8c-1.5 0-2.8-1.2-2.8-2.8v-.8Z"/><path d="M18 27.5h12.5M18 22h17M18 33h8" class="line"/></svg>
+        </span>
+        <span>CloudSaver</span>
+      </a>
+      <div class="nav-actions">
+        <a href="#estimate">Estimator</a>
+        <a href="#advisor">Advisor</a>
+        <a href="#breakdown">Breakdown</a>
+      </div>
+      <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" data-menu-toggle>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </nav>
+    <div class="drawer-backdrop" data-drawer-backdrop></div>
+    <aside class="mobile-drawer" data-mobile-drawer aria-hidden="true">
+      <div class="drawer-head">
+        <span>CloudSaver</span>
+        <button type="button" aria-label="Close menu" data-menu-close>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <a href="#estimate">Estimator</a>
+      <a href="#advisor">Advisor</a>
+      <a href="#breakdown">Breakdown</a>
+      <a href="#estimate" class="drawer-cta">Start live estimate</a>
+    </aside>
+
+    <section class="hero">
+      <div class="hero-copy reveal">
+        <p class="eyebrow">AI cloud budget planning for startup teams</p>
+        <h1>Know your app's monthly cloud burn before launch.</h1>
+        <p class="hero-text">Estimate AWS, Google Cloud, Azure, AI API, domain, monitoring, support, data transfer, and reliability costs from traffic, latency, storage, and growth assumptions.</p>
+        <div class="hero-actions">
+          <a class="primary-button" href="#estimate">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 16l3-4 3 2 4-7"/></svg>
+            Build estimate
+          </a>
+          <a class="secondary-button" href="#breakdown">View cost sources</a>
+        </div>
+      </div>
+      <div class="hero-visual reveal">
+        <div class="signal-card">
+          <div>
+            <span>Projected monthly</span>
+            <strong data-hero-monthly>$<%= estimate.monthlyTotal.toLocaleString() %></strong>
+          </div>
+          <svg viewBox="0 0 240 120" aria-hidden="true">
+            <path d="M5 94 C42 86 46 44 82 56 S127 102 160 58 204 18 235 32" />
+            <circle cx="160" cy="58" r="5" />
+          </svg>
+        </div>
+        <div class="mini-stack">
+          <div><span>Peak traffic</span><strong data-hero-rps><%= estimate.peakRps %> rps</strong></div>
+          <div><span>AI usage</span><strong data-hero-ai><%= Number(form.aiRequests).toLocaleString() %></strong></div>
+          <div><span>Annual plan</span><strong data-hero-annual>$<%= estimate.annualTotal.toLocaleString() %></strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="estimate" class="workspace">
+      <form class="estimator-panel reveal" action="/estimate" method="POST" data-estimator-form>
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Live budget inputs</p>
+            <h2>Model your startup workload</h2>
+          </div>
+          <span class="live-pill" data-live-status>Live estimate ready</span>
+        </div>
+
+        <div class="field-grid">
+          <label>App name
+            <input name="appName" value="<%= form.appName %>" maxlength="80">
+          </label>
+          <label>Cloud provider
+            <select name="provider">
+              <option value="aws" <%= form.provider === "aws" ? "selected" : "" %>>AWS</option>
+              <option value="gcp" <%= form.provider === "gcp" ? "selected" : "" %>>Google Cloud</option>
+              <option value="azure" <%= form.provider === "azure" ? "selected" : "" %>>Azure</option>
+              <option value="startup" <%= form.provider === "startup" ? "selected" : "" %>>Lean startup stack</option>
+            </select>
+          </label>
+          <label>Region strategy
+            <select name="region">
+              <option value="us" <%= form.region === "us" ? "selected" : "" %>>US primary</option>
+              <option value="eu" <%= form.region === "eu" ? "selected" : "" %>>EU primary</option>
+              <option value="asia" <%= form.region === "asia" ? "selected" : "" %>>Asia primary</option>
+              <option value="global" <%= form.region === "global" ? "selected" : "" %>>Global</option>
+            </select>
+          </label>
+          <label>App type
+            <select name="appType">
+              <option value="landing" <%= form.appType === "landing" ? "selected" : "" %>>Landing + CMS</option>
+              <option value="saas" <%= form.appType === "saas" ? "selected" : "" %>>SaaS dashboard</option>
+              <option value="marketplace" <%= form.appType === "marketplace" ? "selected" : "" %>>Marketplace</option>
+              <option value="realtime" <%= form.appType === "realtime" ? "selected" : "" %>>Realtime app</option>
+              <option value="ai" <%= form.appType === "ai" ? "selected" : "" %>>AI-native app</option>
+            </select>
+          </label>
+          <label>Current users / month
+            <input type="number" min="0" name="currentMonthlyUsers" value="<%= form.currentMonthlyUsers %>">
+          </label>
+          <label>Monthly active users
+            <input type="number" min="0" name="monthlyUsers" value="<%= form.monthlyUsers %>">
+          </label>
+          <label>Future users / month
+            <input type="number" min="0" name="targetMonthlyUsers" value="<%= form.targetMonthlyUsers %>">
+          </label>
+          <label>Requests per user
+            <input type="number" min="0" name="requestsPerUser" value="<%= form.requestsPerUser %>">
+          </label>
+          <label>Peak multiplier
+            <input type="number" min="1" step="0.1" name="peakMultiplier" value="<%= form.peakMultiplier %>">
+          </label>
+          <label>Growth timeline
+            <input type="number" min="3" max="24" name="growthMonths" value="<%= form.growthMonths %>">
+          </label>
+          <label>Current monthly spend
+            <input type="number" min="0" name="currentMonthlySpend" value="<%= form.currentMonthlySpend %>">
+          </label>
+          <label>Latency target
+            <select name="latencyTarget">
+              <option value="relaxed" <%= form.latencyTarget === "relaxed" ? "selected" : "" %>>Relaxed</option>
+              <option value="balanced" <%= form.latencyTarget === "balanced" ? "selected" : "" %>>Balanced</option>
+              <option value="fast" <%= form.latencyTarget === "fast" ? "selected" : "" %>>Fast</option>
+              <option value="global" <%= form.latencyTarget === "global" ? "selected" : "" %>>Global low latency</option>
+            </select>
+          </label>
+          <label>Availability
+            <select name="availability">
+              <option value="basic" <%= form.availability === "basic" ? "selected" : "" %>>Basic</option>
+              <option value="standard" <%= form.availability === "standard" ? "selected" : "" %>>Standard</option>
+              <option value="high" <%= form.availability === "high" ? "selected" : "" %>>High availability</option>
+              <option value="critical" <%= form.availability === "critical" ? "selected" : "" %>>Mission critical</option>
+            </select>
+          </label>
+          <label>Database size GB
+            <input type="number" min="0" name="dataGb" value="<%= form.dataGb %>">
+          </label>
+          <label>Future database GB
+            <input type="number" min="0" name="targetDataGb" value="<%= form.targetDataGb %>">
+          </label>
+          <label>File storage GB
+            <input type="number" min="0" name="storageGb" value="<%= form.storageGb %>">
+          </label>
+          <label>Future storage GB
+            <input type="number" min="0" name="targetStorageGb" value="<%= form.targetStorageGb %>">
+          </label>
+          <label>AI requests / month
+            <input type="number" min="0" name="aiRequests" value="<%= form.aiRequests %>">
+          </label>
+          <label>Future AI requests
+            <input type="number" min="0" name="targetAiRequests" value="<%= form.targetAiRequests %>">
+          </label>
+          <label>AI model tier
+            <select name="aiModel">
+              <option value="light" <%= form.aiModel === "light" ? "selected" : "" %>>Light</option>
+              <option value="balanced" <%= form.aiModel === "balanced" ? "selected" : "" %>>Balanced</option>
+              <option value="advanced" <%= form.aiModel === "advanced" ? "selected" : "" %>>Advanced reasoning</option>
+              <option value="multimodal" <%= form.aiModel === "multimodal" ? "selected" : "" %>>Multimodal</option>
+            </select>
+          </label>
+          <label>Team size
+            <input type="number" min="1" name="teamSize" value="<%= form.teamSize %>">
+          </label>
+          <label>Environments
+            <input type="number" min="1" name="environments" value="<%= form.environments %>">
+          </label>
+          <label>Domain plan
+            <select name="domainPlan">
+              <option value="basic" <%= form.domainPlan === "basic" ? "selected" : "" %>>Basic</option>
+              <option value="standard" <%= form.domainPlan === "standard" ? "selected" : "" %>>Standard</option>
+              <option value="brand" <%= form.domainPlan === "brand" ? "selected" : "" %>>Brand-heavy</option>
+            </select>
+          </label>
+          <label>Secret key plan
+            <select name="secretsPlan">
+              <option value="env" <%= form.secretsPlan === "env" ? "selected" : "" %>>Env vault</option>
+              <option value="managed" <%= form.secretsPlan === "managed" ? "selected" : "" %>>Managed secrets</option>
+              <option value="rotated" <%= form.secretsPlan === "rotated" ? "selected" : "" %>>Rotated keys</option>
+              <option value="compliance" <%= form.secretsPlan === "compliance" ? "selected" : "" %>>Compliance vault</option>
+            </select>
+          </label>
+          <label>Support plan
+            <select name="supportPlan">
+              <option value="none" <%= form.supportPlan === "none" ? "selected" : "" %>>None</option>
+              <option value="starter" <%= form.supportPlan === "starter" ? "selected" : "" %>>Starter</option>
+              <option value="growth" <%= form.supportPlan === "growth" ? "selected" : "" %>>Growth</option>
+              <option value="premium" <%= form.supportPlan === "premium" ? "selected" : "" %>>Premium</option>
+            </select>
+          </label>
+          <label>Monitoring
+            <select name="observabilityLevel">
+              <option value="basic" <%= form.observabilityLevel === "basic" ? "selected" : "" %>>Basic</option>
+              <option value="growth" <%= form.observabilityLevel === "growth" ? "selected" : "" %>>Growth</option>
+              <option value="advanced" <%= form.observabilityLevel === "advanced" ? "selected" : "" %>>Advanced</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="service-planner">
+          <div>
+            <p class="eyebrow">Current stack</p>
+            <h3>Services used today</h3>
+            <div class="check-grid">
+              <% ["compute", "database", "storage", "domain", "cdn", "ai", "secrets", "observability", "backups", "queue", "cache", "search", "email", "waf"].forEach(function(service) { %>
+                <label class="check-card">
+                  <input type="checkbox" name="currentServices" value="<%= service %>" <%= form.currentServices.includes(service) ? "checked" : "" %>>
+                  <span><%= service.charAt(0).toUpperCase() + service.slice(1) %></span>
+                </label>
+              <% }) %>
+            </div>
+          </div>
+          <div>
+            <p class="eyebrow">Future stack</p>
+            <h3>Services to add or scale</h3>
+            <div class="check-grid">
+              <% ["compute", "database", "storage", "domain", "cdn", "ai", "secrets", "observability", "backups", "queue", "cache", "search", "email", "waf"].forEach(function(service) { %>
+                <label class="check-card">
+                  <input type="checkbox" name="futureServices" value="<%= service %>" <%= form.futureServices.includes(service) ? "checked" : "" %>>
+                  <span><%= service.charAt(0).toUpperCase() + service.slice(1) %></span>
+                </label>
+              <% }) %>
+            </div>
+          </div>
+        </div>
+
+        <button class="primary-button submit-button" type="submit">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 10l7-7 7 7"/></svg>
+          Refresh estimate
+        </button>
+      </form>
+
+      <aside class="results-panel reveal">
+        <div class="result-total">
+          <span data-result-label><%= submitted ? "Updated estimate" : "Live estimate" %></span>
+          <h2 data-monthly-total>$<%= estimate.monthlyTotal.toLocaleString() %></h2>
+          <p data-result-summary>per month for <%= form.appName %> on <%= estimate.provider %></p>
+        </div>
+        <div class="metric-grid">
+          <div><span>Annual</span><strong data-annual-total>$<%= estimate.annualTotal.toLocaleString() %></strong></div>
+          <div><span>Per user</span><strong data-per-user>$<%= estimate.perUser.toLocaleString() %></strong></div>
+          <div><span>Requests</span><strong data-requests><%= estimate.requestMillions %>M</strong></div>
+          <div><span>Outbound</span><strong data-outbound><%= estimate.outboundGb %> GB</strong></div>
+          <div><span>Current run-rate</span><strong data-current-total>$<%= estimate.currentProjected.toLocaleString() %></strong></div>
+          <div><span>Change</span><strong data-delta-total>$<%= estimate.deltaFromCurrent.toLocaleString() %></strong></div>
+        </div>
+        <div class="view_container">
+        <div class="forecast-card">
+          <div class="forecast-head">
+            <span>12 month cost line</span>
+            <b data-forecast-peak>$<%= estimate.forecast[estimate.forecast.length - 1].monthly.toLocaleString() %>/mo</b>
+          </div>
+          <svg class="line-chart" viewBox="0 0 360 180" role="img" aria-label="Monthly and annual cloud cost forecast" data-line-chart>
+            <polyline class="grid-line" points="20,150 340,150"></polyline>
+            <polyline class="grid-line" points="20,95 340,95"></polyline>
+            <polyline class="grid-line" points="20,40 340,40"></polyline>
+            <polyline class="monthly-line" points=""></polyline>
+            <polyline class="annual-line" points=""></polyline>
+          </svg>
+          <div class="chart-legend">
+            <span><i class="monthly-dot"></i>Monthly</span>
+            <span><i class="annual-dot"></i>Annualized</span>
+          </div>
+        </div>
+        <div class="visual-card">
+          <div class="donut-chart" data-donut-chart style="--infra: 0; --intel: 0; --ops: 0; --business: 0;">
+            <span data-donut-total>$<%= estimate.monthlyTotal.toLocaleString() %></span>
+          </div>
+          <div class="legend-list" data-legend-list></div>
+        </div>
+        <div class="category-bars" data-category-bars>
+          <% estimate.categories.forEach(function(category) { %>
+            <div class="bar-row">
+              <span><%= category.label %></span>
+              <div class="bar-track"><i style="width:<%= Math.max(5, Math.min(100, (category.amount / estimate.monthlyTotal) * 100)) %>%"></i></div>
+              <b>$<%= category.amount.toLocaleString() %></b>
+            </div>
+          <% }) %>
+        </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="ops-section reveal">
+      <article>
+        <span>Domain and DNS</span>
+        <strong data-domain-cost>$<%= (estimate.lineItems.find(function(line) { return line.name === "Domain, DNS, and email"; }) || { amount: 0 }).amount.toLocaleString() %>/mo</strong>
+        <p>Renewals, DNS hosting, email sender setup, certificates, and brand-ready launch plumbing.</p>
+      </article>
+      <article>
+        <span>Secret keys</span>
+        <strong data-secrets-cost>$<%= (estimate.lineItems.find(function(line) { return line.name === "Secret keys and credentials"; }) || { amount: 0 }).amount.toLocaleString() %>/mo</strong>
+        <p>Credential storage, environment access, rotation, policy controls, and audit-friendly handling.</p>
+      </article>
+      <article>
+        <span>New services</span>
+        <strong data-new-services><%= estimate.services.added.length %></strong>
+        <p data-service-summary><%= estimate.services.added.length ? estimate.services.added.join(", ") : "No new services selected yet" %></p>
+      </article>
+    </section>
+
+    <section id="advisor" class="advisor-section reveal">
+      <div>
+        <p class="eyebrow">AI advisor</p>
+        <h2 data-advisor-headline><%= estimate.recommendation.headline %></h2>
+        <p data-advisor-copy><%= estimate.provider %> is useful when you want <%= estimate.providerStrength %>. The recommendation below is generated from your traffic, latency, availability, storage, and AI usage assumptions.</p>
+      </div>
+      <div class="advisor-list" data-advisor-list>
+        <% estimate.recommendation.bullets.forEach(function(bullet) { %>
+          <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <span><%= bullet %></span>
+          </article>
+        <% }) %>
+      </div>
+    </section>
+
+    <section class="ai-section reveal" id="ai-response">
+      <div class="section-heading">
+        <p class="eyebrow">Model generated response</p>
+        <h2>Ask the AI for a founder-ready cost readout</h2>
+      </div>
+      <div class="ai-grid">
+        <form class="ai-panel" data-ai-form>
+          <label>Prompt for the AI
+            <textarea name="prompt" rows="7" placeholder="Example: Explain the monthly burn, highlight the top 3 risks, and suggest the cheapest next step for a seed-stage startup."></textarea>
+          </label>
+          <button class="primary-button submit-button" type="submit" data-ai-generate>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7-7 7 7"/></svg>
+            Generate AI response
+          </button>
+          <p class="ai-note">The request is sent to OpenAI from the server with your estimate data and prompt. Your API key stays in `.env`.</p>
+        </form>
+        <div class="ai-output" data-ai-output>
+          <div class="ai-output-head">
+            <span data-ai-status>Waiting for request</span>
+            <b data-ai-model><%= openAiModel %></b>
+          </div>
+          <p class="ai-summary" data-ai-summary>Submit a prompt to have the model turn your cloud inputs into a practical recommendation.</p>
+          <div class="ai-metrics">
+            <div><span>Confidence</span><strong data-ai-confidence>—</strong></div>
+            <div><span>Monthly</span><strong data-ai-monthly>$<%= estimate.monthlyTotal.toLocaleString() %></strong></div>
+            <div><span>Annual</span><strong data-ai-annual>$<%= estimate.annualTotal.toLocaleString() %></strong></div>
+            <div><span>Risk</span><strong data-ai-risk>—</strong></div>
+          </div>
+          <div class="ai-buckets">
+            <div>
+              <span>Recommendations</span>
+              <ul data-ai-bullets>
+                <li>Model output will appear here.</li>
+              </ul>
+            </div>
+            <div>
+              <span>Optimization actions</span>
+              <ul data-ai-actions>
+                <li>Action steps will appear here.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="ai-assumptions">
+            <span>Model assumptions</span>
+            <p data-ai-assumptions>Waiting for AI output.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="provider-section reveal">
+      <div class="section-heading">
+        <p class="eyebrow">Provider comparison</p>
+        <h2>Same workload across cloud choices</h2>
+      </div>
+      <div class="provider-grid" data-provider-grid>
+        <% estimate.providers.forEach(function(provider, index) { %>
+          <article class="provider-card <%= index === 0 ? "best" : "" %>">
+            <span><%= index === 0 ? "Lowest estimate" : "Option" %></span>
+            <h3><%= provider.label %></h3>
+            <strong>$<%= provider.total.toLocaleString() %><small>/mo</small></strong>
+            <p><%= provider.note %></p>
+          </article>
+        <% }) %>
+      </div>
+    </section>
+
+    <section class="forecast-section reveal">
+      <div class="section-heading">
+        <p class="eyebrow">Monthly and annual forecast</p>
+        <h2>Cost ramp from current usage to future scale</h2>
+      </div>
+      <div class="forecast-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Users</th>
+              <th>Monthly cost</th>
+              <th>Annualized</th>
+              <th>Cumulative</th>
+            </tr>
+          </thead>
+          <tbody data-forecast-body>
+            <% estimate.forecast.forEach(function(point) { %>
+              <tr>
+                <td><%= point.label %></td>
+                <td><%= point.monthlyUsers.toLocaleString() %></td>
+                <td>$<%= point.monthly.toLocaleString() %></td>
+                <td>$<%= point.annualized.toLocaleString() %></td>
+                <td>$<%= point.cumulative.toLocaleString() %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="breakdown" class="breakdown-section reveal">
+      <div class="section-heading">
+        <p class="eyebrow">Expense details</p>
+        <h2>Every cost source included</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Resource</th>
+              <th>What it covers</th>
+              <th>Monthly</th>
+            </tr>
+          </thead>
+          <tbody data-breakdown-body>
+            <% estimate.lineItems.forEach(function(line) { %>
+              <tr>
+                <td><%= line.name %></td>
+                <td><%= line.description %></td>
+                <td>$<%= line.amount.toLocaleString() %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <div class="assumption-strip">
+        <% estimate.assumptions.forEach(function(assumption) { %>
+          <span><%= assumption %></span>
+        <% }) %>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
